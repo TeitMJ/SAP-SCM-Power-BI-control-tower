@@ -55,6 +55,14 @@ These figures are synthetic and are included so a reviewer can reconcile the PBI
 - **03 EWM Execution** — task SLA, overdue tasks, backlog, pick accuracy and dock-to-stock performance.
 - **04 Automation Hub** — Power Automate eligibility, approval status, BTP event latency and governed actions.
 
+## Live Power BI demo
+
+The fictional report is published through Power BI Service and can be explored in a browser:
+
+**[Open the live SAP SCM control tower](https://app.powerbi.com/view?r=eyJrIjoiNWRiOWI0YTAtMWZmZC00NzJkLWEzYjQtNzg2ODg3N2U5NGI5IiwidCI6ImE0ZGI4ZDY1LTE0NDItNDMyNC05NWM4LTRjNDc0NmY1NjcxNiJ9)**
+
+This is a Power BI **Publish to web** link. Anyone with the URL can view the synthetic portfolio report without signing in.
+
 ## Target architecture
 
 `SAP S/4HANA MM + SAP EWM → BTP Integration Suite / Event Mesh → SAP Datasphere → Power Query / Power BI → Power Automate → approved BTP API write-back`

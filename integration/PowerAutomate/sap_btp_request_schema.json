@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAP SCM Automation BTP Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "automationCaseId",
+    "idempotencyKey",
+    "materialId",
+    "plant",
+    "warehouse",
+    "exceptionType",
+    "approvedAction",
+    "requestedBy",
+    "approvedBy",
+    "approvedAtUtc"
+  ],
+  "properties": {
+    "automationCaseId": {
+      "type": "string",
+      "description": "Stable Power BI exception case ID."
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "Use the same value as automationCaseId."
+    },
+    "materialId": {
+      "type": "string"
+    },
+    "plant": {
+      "type": "string"
+    },
+    "warehouse": {
+      "type": "string"
+    },
+    "exceptionType": {
+      "type": "string",
+      "enum": [
+        "Critical material shortage",
+        "Supplier delay",
+        "EWM backlog",
+        "Excess inventory",
+        "Event latency"
+      ]
+    },
+    "exceptionScore": {
+      "type": "number"
+    },
+    "shortageExposure": {
+      "type": "number"
+    },
+    "overduePOValue": {
+      "type": "number"
+    },
+    "approvedAction": {
+      "type": "string",
+      "enum": [
+        "EXPEDITE_OR_STOCK_TRANSFER",
+        "SUPPLIER_RECOVERY_REQUEST",
+        "CAPACITY_OR_WAVE_ADJUSTMENT",
+        "REDEPLOYMENT_PROPOSAL",
+        "INCIDENT_ONLY"
+      ]
+    },
+    "requestedBy": {
+      "type": "string"
+    },
+    "approvedBy": {
+      "type": "string"
+    },
+    "approvedAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvalComments": {
+      "type": "string"
+    },
+    "sourceSystem": {
+      "type": "string",
+      "default": "Power BI SAP SCM Control Tower"
+    }
+  }
+}

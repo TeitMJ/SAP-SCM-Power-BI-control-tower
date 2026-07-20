@@ -1,0 +1,17 @@
+{
+  "automationCaseId": "AUTO-20260630-PL01-WH01-MAT-014",
+  "idempotencyKey": "AUTO-20260630-PL01-WH01-MAT-014",
+  "materialId": "MAT-014",
+  "plant": "PL01",
+  "warehouse": "WH01",
+  "exceptionType": "Critical material shortage",
+  "exceptionScore": 94.2,
+  "shortageExposure": 186420.75,
+  "overduePOValue": 72450.0,
+  "approvedAction": "EXPEDITE_OR_STOCK_TRANSFER",
+  "requestedBy": "powerbi-service@tenant.example",
+  "approvedBy": "materials.manager@tenant.example",
+  "approvedAtUtc": "2026-06-30T13:45:00Z",
+  "approvalComments": "Approved for expedited replenishment or inter-plant transfer.",
+  "sourceSystem": "Power BI SAP SCM Control Tower"
+}

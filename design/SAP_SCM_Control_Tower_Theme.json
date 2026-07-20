@@ -1,0 +1,41 @@
+{
+  "name": "Northstar SAP Control Tower",
+  "dataColors": ["#0ED4C5", "#55A7FF", "#9B7BFF", "#FFB84D", "#FF6B6B", "#63E6BE", "#F06595", "#74C0FC"],
+  "background": "#06131F",
+  "foreground": "#F5FAFF",
+  "tableAccent": "#0ED4C5",
+  "good": "#0ED4C5",
+  "neutral": "#FFB84D",
+  "bad": "#FF6B6B",
+  "maximum": "#9B7BFF",
+  "center": "#55A7FF",
+  "minimum": "#102A3D",
+  "textClasses": {
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#F5FAFF"},
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 13, "color": "#F5FAFF"},
+    "header": {"fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#B9CDE0"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#AFC4D6"}
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{"show": true, "color": {"solid": {"color": "#091E2D"}}, "transparency": 13}],
+        "border": [{"show": true, "color": {"solid": {"color": "#24465C"}}, "radius": 12}],
+        "visualHeader": [{"show": false}],
+        "title": [{"show": true, "fontColor": {"solid": {"color": "#F5FAFF"}}, "fontFamily": "Segoe UI Semibold", "fontSize": 13}]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [{"color": {"solid": {"color": "#F5FAFF"}}, "fontSize": 27, "fontFamily": "Segoe UI Semibold"}],
+        "categoryLabels": [{"color": {"solid": {"color": "#AFC4D6"}}, "fontSize": 10}]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background": [{"show": true, "color": {"solid": {"color": "#0A2132"}}, "transparency": 5}],
+        "border": [{"show": true, "color": {"solid": {"color": "#0ED4C5"}}, "radius": 10}]
+      }
+    }
+  }
+}

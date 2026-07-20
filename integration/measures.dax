@@ -1,0 +1,115 @@
+// SAP SCM / MM / EWM CONTROL TOWER — reviewed portfolio measures
+Latest Snapshot = MAX ( 'ControlViewTable'[SnapshotDate] )
+
+Inventory Value =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( SUM ( 'ControlViewTable'[InventoryValue] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Shortage Exposure =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( SUM ( 'ControlViewTable'[ShortageExposure] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Excess Inventory Value =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( SUM ( 'ControlViewTable'[ExcessInventoryValue] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Open PO Value =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( SUM ( 'ControlViewTable'[OpenPOValue] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Overdue PO Value =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( SUM ( 'ControlViewTable'[OverduePOValue] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Critical Materials =
+VAR Snapshot = [Latest Snapshot]
+RETURN
+    CALCULATE (
+        DISTINCTCOUNT ( 'ControlViewTable'[MaterialID] ),
+        'ControlViewTable'[SnapshotDate] = Snapshot,
+        'ControlViewTable'[StockoutRisk] = "Critical"
+    )
+
+Supplier OTIF =
+VAR Snapshot = [Latest Snapshot]
+VAR OnTime = CALCULATE ( SUM ( 'ControlViewTable'[DeliveriesOnTime] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+VAR Due = CALCULATE ( SUM ( 'ControlViewTable'[DeliveriesDue] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+RETURN DIVIDE ( OnTime, Due )
+
+Average Lead-Time Variance =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( AVERAGE ( 'ControlViewTable'[LeadTimeVarianceDays] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+EWM Task SLA =
+VAR Snapshot = [Latest Snapshot]
+VAR WithinSLA = CALCULATE ( SUM ( 'ControlViewTable'[TasksWithinSLA] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+VAR Completed = CALCULATE ( SUM ( 'ControlViewTable'[CompletedTasks] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+RETURN DIVIDE ( WithinSLA, Completed )
+
+Open Warehouse Tasks =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( SUM ( 'ControlViewTable'[OpenWarehouseTasks] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Overdue Warehouse Tasks =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( SUM ( 'ControlViewTable'[OverdueWarehouseTasks] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Pick Accuracy =
+VAR Snapshot = [Latest Snapshot]
+VAR Completed = CALCULATE ( SUM ( 'ControlViewTable'[CompletedTasks] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+VAR Weighted = CALCULATE ( SUMX ( 'ControlViewTable', 'ControlViewTable'[PickAccuracyPct] * 'ControlViewTable'[CompletedTasks] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+RETURN DIVIDE ( Weighted, Completed )
+
+Dock-to-Stock Hours =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( AVERAGE ( 'ControlViewTable'[DockToStockHours] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Automation Eligible Cases =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( COUNTROWS ( 'ControlViewTable' ), 'ControlViewTable'[SnapshotDate] = Snapshot, 'ControlViewTable'[AutomationEligible] = TRUE () )
+
+Automated or In Approval =
+VAR Snapshot = [Latest Snapshot]
+RETURN
+    CALCULATE (
+        COUNTROWS ( 'ControlViewTable' ),
+        'ControlViewTable'[SnapshotDate] = Snapshot,
+        'ControlViewTable'[AutomationEligible] = TRUE (),
+        'ControlViewTable'[AutomationStatus] IN { "Approval Pending", "SLA Escalated", "Action Completed" }
+    )
+
+Automation Coverage =
+VAR Snapshot = [Latest Snapshot]
+VAR Eligible =
+    CALCULATE (
+        COUNTROWS ( 'ControlViewTable' ),
+        'ControlViewTable'[SnapshotDate] = Snapshot,
+        'ControlViewTable'[AutomationEligible] = TRUE ()
+    )
+VAR Automated =
+    CALCULATE (
+        COUNTROWS ( 'ControlViewTable' ),
+        'ControlViewTable'[SnapshotDate] = Snapshot,
+        'ControlViewTable'[AutomationEligible] = TRUE (),
+        'ControlViewTable'[AutomationStatus] IN { "Approval Pending", "SLA Escalated", "Action Completed" }
+    )
+RETURN DIVIDE ( Automated, Eligible, 0 )
+
+Average Event Latency Seconds =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( AVERAGE ( 'ControlViewTable'[EventLatencySeconds] ), 'ControlViewTable'[SnapshotDate] = Snapshot )
+
+Critical Exceptions =
+VAR Snapshot = [Latest Snapshot]
+RETURN CALCULATE ( COUNTROWS ( 'ControlViewTable' ), 'ControlViewTable'[SnapshotDate] = Snapshot, 'ControlViewTable'[StockoutRisk] = "Critical" )
+
+Daily Shortage Exposure = SUM ( 'ControlViewTable'[ShortageExposure] )
+Daily Inventory Value = SUM ( 'ControlViewTable'[InventoryValue] )
+Daily Overdue PO Value = SUM ( 'ControlViewTable'[OverduePOValue] )
+Daily Open Tasks = SUM ( 'ControlViewTable'[OpenWarehouseTasks] )
+Daily Overdue Tasks = SUM ( 'ControlViewTable'[OverdueWarehouseTasks] )
+Daily Automation Cases = CALCULATE ( COUNTROWS ( 'ControlViewTable' ), 'ControlViewTable'[AutomationEligible] = TRUE () )
+
+Refresh Label =
+"Data through " & FORMAT ( [Latest Snapshot], "dd MMM yyyy" ) & " • FICTIONAL SAP PORTFOLIO MODEL"
+

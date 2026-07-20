@@ -1,0 +1,137 @@
+{
+  "name": "SAP SCM Exception Approval and Governed Action",
+  "type": "instant-cloud-flow",
+  "trigger": {
+    "connector": "Power BI",
+    "name": "On Power BI button clicked",
+    "expectedFields": [
+      "AutomationCaseID",
+      "MaterialID",
+      "Plant",
+      "Warehouse",
+      "ExceptionType",
+      "ExceptionScore",
+      "ShortageExposure",
+      "OverduePOValue",
+      "PowerAutomateAction"
+    ]
+  },
+  "environmentVariables": [
+    "SAP_BTP_API_BASE_URL",
+    "SAP_BTP_DESTINATION_NAME",
+    "SAP_AUTOMATION_AUDIT_TABLE",
+    "SAP_AUTOMATION_NOTIFY_TEAM",
+    "SAP_AUTOMATION_REQUESTER_EMAIL"
+  ],
+  "connectionReferences": [
+    {
+      "name": "Power BI",
+      "purpose": "Receives selected exception rows from the report visual."
+    },
+    {
+      "name": "Approvals",
+      "purpose": "Creates manager approval requests before any business action."
+    },
+    {
+      "name": "Microsoft Teams",
+      "purpose": "Sends approval, rejection and completion notifications."
+    },
+    {
+      "name": "Dataverse or SharePoint List",
+      "purpose": "Persists the audit trail for every exception decision."
+    },
+    {
+      "name": "HTTP with Azure AD or Custom Connector",
+      "purpose": "Calls the governed SAP BTP API layer after approval."
+    }
+  ],
+  "actions": [
+    {
+      "step": 1,
+      "name": "Validate selected row",
+      "type": "condition",
+      "logic": "Require exactly one selected AutomationCaseID and block blank ExceptionType."
+    },
+    {
+      "step": 2,
+      "name": "Compose case summary",
+      "type": "compose",
+      "logic": "Build a short business-impact summary from material, plant, warehouse, score, shortage exposure and overdue PO value."
+    },
+    {
+      "step": 3,
+      "name": "Route approval owner",
+      "type": "switch",
+      "cases": [
+        {
+          "exceptionType": "Critical material shortage",
+          "owner": "Materials Manager",
+          "slaHours": 2,
+          "approvedAction": "EXPEDITE_OR_STOCK_TRANSFER"
+        },
+        {
+          "exceptionType": "Supplier delay",
+          "owner": "Procurement Lead",
+          "slaHours": 4,
+          "approvedAction": "SUPPLIER_RECOVERY_REQUEST"
+        },
+        {
+          "exceptionType": "EWM backlog",
+          "owner": "Warehouse Manager",
+          "slaHours": 1,
+          "approvedAction": "CAPACITY_OR_WAVE_ADJUSTMENT"
+        },
+        {
+          "exceptionType": "Excess inventory",
+          "owner": "Inventory Manager",
+          "slaHours": 12,
+          "approvedAction": "REDEPLOYMENT_PROPOSAL"
+        },
+        {
+          "exceptionType": "Event latency",
+          "owner": "Integration CoE",
+          "slaHours": 1,
+          "approvedAction": "INCIDENT_ONLY"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "name": "Start and wait for approval",
+      "type": "approval",
+      "approvalType": "Approve/Reject - First to respond",
+      "details": "Include case summary, risk score, financial exposure and proposed action."
+    },
+    {
+      "step": 5,
+      "name": "Rejected path",
+      "type": "branch",
+      "logic": "Write rejected decision to audit store, notify requester and stop without SAP write-back."
+    },
+    {
+      "step": 6,
+      "name": "Approved path",
+      "type": "branch",
+      "logic": "If action is INCIDENT_ONLY, create incident notification only. Otherwise call SAP BTP API with AutomationCaseID as idempotency key."
+    },
+    {
+      "step": 7,
+      "name": "Persist audit result",
+      "type": "create-or-update-row",
+      "logic": "Persist case id, decision, approver, response time, BTP correlation id, API status code, retry count and final automation status."
+    },
+    {
+      "step": 8,
+      "name": "Notify operations channel",
+      "type": "teams-message",
+      "logic": "Send final outcome and next owner to the SAP SCM exception team."
+    }
+  ],
+  "guardrails": [
+    "Do not embed credentials, tenant IDs, SAP URLs or secrets in the flow definition.",
+    "Use connection references and environment variables for deployable configuration.",
+    "Restrict run-only users to the approved Power BI report audience or security group.",
+    "Use AutomationCaseID as the idempotency key for SAP BTP write-back calls.",
+    "Log rejected, approved and failed cases equally so the audit table is complete."
+  ]
+}

@@ -13,7 +13,7 @@ This portfolio project is a fictional, decision-oriented Power BI control tower 
 
 ## What the data represents
 
-The primary table contains **7,320 fictional daily snapshots** covering **1 May–30 June 2026**. Its grain is exactly one row per:
+The primary table contains **7,320 daily snapshots** covering **1 May–30 June 2026**. Its grain is exactly one row per:
 
 `Snapshot date × material × plant × warehouse`
 
